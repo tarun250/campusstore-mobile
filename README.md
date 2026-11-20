@@ -16,3 +16,4 @@ Open on an Android or iOS device with an SDK 54-compatible Expo Go installation 
 ## Milestones
 
 - `assignment-1` adds the static Home screen with a safe area, header, search field, and scrolling category introduction.
+- `assignment-2` adds controlled search, clear and preview, plus typed category cards that open selection alerts.

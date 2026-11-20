@@ -1,7 +1,14 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import CategoryCard from '../components/CategoryCard';
+import { categories } from '../data/categories';
+
 export default function HomeScreen() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const trimmedQuery = searchQuery.trim();
+
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -21,11 +28,35 @@ export default function HomeScreen() {
             placeholder="Try notebooks or trail mix"
             placeholderTextColor="#64716A"
             style={styles.input}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
           />
+          {searchQuery.length > 0 && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+              onPress={() => setSearchQuery('')}
+              style={styles.clear}
+            >
+              <Text style={styles.clearLabel}>Clear</Text>
+            </Pressable>
+          )}
         </View>
+        {trimmedQuery.length > 0 && (
+          <Text accessibilityLiveRegion="polite" style={styles.preview}>Searching for: {trimmedQuery}</Text>
+        )}
 
         <Text style={styles.sectionTitle}>Shop by Category</Text>
         <Text style={styles.intro}>Find supplies for the lecture hall, the library, and the dorm.</Text>
+        <View style={styles.grid}>
+          {categories.map((category) => (
+            <CategoryCard
+              key={category.id}
+              category={category}
+              onPress={() => Alert.alert(category.name, 'You selected this campus category.')}
+            />
+          ))}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -43,6 +74,10 @@ const styles = StyleSheet.create({
   searchLabel: { color: '#263D32', fontWeight: '700', fontSize: 13, marginTop: 23, marginBottom: 7 },
   searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF', borderWidth: 1, borderColor: '#DCE2D8', borderRadius: 14 },
   input: { flex: 1, minHeight: 48, paddingHorizontal: 12, fontSize: 15, color: '#19382D' },
+  clear: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
+  clearLabel: { color: '#244D3C', fontWeight: '800' },
+  preview: { marginTop: 8, color: '#4F6258' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12, marginTop: 14 },
   sectionTitle: { color: '#19382D', fontSize: 25, fontWeight: '800', marginTop: 22 },
   intro: { color: '#4F6258', fontSize: 14, lineHeight: 20, marginTop: 5 },
 });
