@@ -18,3 +18,4 @@ Open on an Android or iOS device with an SDK 54-compatible Expo Go installation 
 - `assignment-1` adds the static Home screen with a safe area, header, search field, and scrolling category introduction.
 - `assignment-2` adds controlled search, clear and preview, plus typed category cards that open selection alerts.
 - `assignment-3` adds Home and Explore tabs, dynamic category navigation, and an unknown-ID message.
+- `assignment-4` adds eight typed products, category filtering, reusable cards, and a product-specific cart placeholder alert.
