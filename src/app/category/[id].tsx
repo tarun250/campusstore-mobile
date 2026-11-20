@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ProductCard from '../../components/ProductCard';
 import { categories } from '../../data/categories';
@@ -18,14 +18,28 @@ export default function CategoryScreen() {
     <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.screen}>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
       {category ? (
-        <ScrollView contentContainerStyle={styles.content}>
-          <Text style={styles.title}>{category.name}</Text>
-          <View style={styles.grid}>
-            {categoryProducts.map((product) => (
-              <ProductCard key={product.id} product={product} onAdd={handleAdd} />
-            ))}
-          </View>
-        </ScrollView>
+        <FlatList
+          data={categoryProducts}
+          renderItem={({ item }) => <ProductCard product={item} onAdd={handleAdd} />}
+          keyExtractor={(item) => item.id}
+          numColumns={2}
+          contentContainerStyle={styles.content}
+          columnWrapperStyle={styles.row}
+          ListHeaderComponent={
+            <View style={styles.header}>
+              <Text style={styles.title}>{category.name}</Text>
+              <Text style={styles.copy}>
+                {categoryProducts.length} {categoryProducts.length === 1 ? 'product' : 'products'}
+              </Text>
+            </View>
+          }
+          ListEmptyComponent={
+            <View style={styles.empty}>
+              <Text style={styles.emptyTitle}>No products yet</Text>
+              <Text style={styles.copy}>This category is waiting for its first items. Browse another category from Home.</Text>
+            </View>
+          }
+        />
       ) : (
         <View style={styles.content}>
           <Text style={styles.title}>Category not found</Text>
@@ -39,7 +53,10 @@ export default function CategoryScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { width: '100%', maxWidth: 560, alignSelf: 'center', padding: 20, gap: 8 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 12, marginTop: 8 },
+  row: { justifyContent: 'space-between', marginBottom: 12 },
+  header: { marginBottom: 14, gap: 4 },
+  empty: { backgroundColor: '#EDF1E2', borderRadius: 16, padding: 16, gap: 6 },
+  emptyTitle: { color: '#19382D', fontSize: 19, fontWeight: '800' },
   title: { color: '#19382D', fontSize: 32, fontWeight: '800' },
   copy: { color: '#4F6258', fontSize: 15, lineHeight: 22 },
 });

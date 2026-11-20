@@ -5,6 +5,7 @@ export const catalogImages: Record<string, ImageSourcePropType> = {
   snacks: require('../../assets/catalog/snacks.png'),
   study: require('../../assets/catalog/study.png'),
   bottles: require('../../assets/catalog/bottles.png'),
+  dorm: require('../../assets/catalog/dorm.png'),
   notebook: require('../../assets/catalog/notebook.png'),
   pens: require('../../assets/catalog/pens.png'),
   'trail-mix': require('../../assets/catalog/trail-mix.png'),
