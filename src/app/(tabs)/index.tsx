@@ -1,11 +1,13 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import CategoryCard from '../components/CategoryCard';
-import { categories } from '../data/categories';
+import CategoryCard from '../../components/CategoryCard';
+import { categories } from '../../data/categories';
 
 export default function HomeScreen() {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const trimmedQuery = searchQuery.trim();
 
@@ -53,7 +55,7 @@ export default function HomeScreen() {
             <CategoryCard
               key={category.id}
               category={category}
-              onPress={() => Alert.alert(category.name, 'You selected this campus category.')}
+              onPress={() => router.push({ pathname: '/category/[id]', params: { id: category.id } })}
             />
           ))}
         </View>
