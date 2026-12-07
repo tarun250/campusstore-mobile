@@ -1,6 +1,5 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { catalogImages } from '../data/images';
-import type { Product } from '../data/products';
+import type { Product } from '../types/product';
 
 type ProductCardProps = {
   product: Product;
@@ -10,7 +9,7 @@ type ProductCardProps = {
 export default function ProductCard({ product, onAdd }: ProductCardProps) {
   return (
     <View style={styles.card}>
-      <Image source={catalogImages[product.image]} style={styles.image} accessible={false} />
+      <Image source={{ uri: product.image }} style={styles.image} accessible={false} />
       <View style={styles.body}>
         <Text numberOfLines={2} style={styles.name}>{product.name}</Text>
         <Text style={styles.quantity}>{product.quantity}</Text>
@@ -32,7 +31,7 @@ export default function ProductCard({ product, onAdd }: ProductCardProps) {
 
 const styles = StyleSheet.create({
   card: { width: '48%', backgroundColor: '#FFF', borderRadius: 16, borderWidth: 1, borderColor: '#DCE2D8', overflow: 'hidden' },
-  image: { width: '100%', height: 100 },
+  image: { width: '100%', height: 100, backgroundColor: '#EDF1E2' },
   body: { flex: 1, padding: 10 },
   name: { color: '#19382D', fontSize: 15, lineHeight: 19, minHeight: 38, fontWeight: '800' },
   quantity: { color: '#52665B', fontSize: 13, marginBottom: 7 },

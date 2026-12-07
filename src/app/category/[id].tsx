@@ -4,14 +4,13 @@ import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ProductCard from '../../components/ProductCard';
 import { supabase, supabaseConfigError } from '../../../utils/supabase';
-import { categories as legacyCategories } from '../../data/categories';
 import { normalizeCategory, type Category, type CategoryRow } from '../../types/category';
-import { products, type Product } from '../../data/products';
+import { normalizeProduct, type Product, type ProductRow } from '../../types/product';
 
 type DetailState =
   | { id: string; status: 'loading' }
   | { id: string; status: 'error'; message: string }
-  | { id: string; status: 'ready'; category: Category | null };
+  | { id: string; status: 'ready'; category: Category | null; products: Product[] };
 
 export default function CategoryScreen() {
   const { id: routeId } = useLocalSearchParams<{ id: string }>();
@@ -20,37 +19,47 @@ export default function CategoryScreen() {
   const [detail, setDetail] = useState<DetailState>({ id, status: 'loading' });
   const current = detail.id === id ? detail : undefined;
   const category = current?.status === 'ready' ? current.category : null;
-  const legacy = legacyCategories.find((item) => item.name === category?.name);
-  const categoryProducts = products.filter((product) => product.categoryId === legacy?.id);
+  const categoryProducts = current?.status === 'ready' ? current.products : [];
+  const cells = categoryProducts.length % 2 === 0 ? categoryProducts : [...categoryProducts, null];
 
   useEffect(() => {
     if (!validId) return;
     let active = true;
     setDetail({ id, status: 'loading' });
 
-    async function loadCategory() {
+    async function loadCatalogue() {
       if (!supabase) {
         setDetail({ id, status: 'error', message: supabaseConfigError });
         return;
       }
 
       try {
-        const { data, error } = await supabase
-          .from('category')
-          .select('id, name, image')
-          .eq('id', Number(id))
-          .maybeSingle();
+        const categoryId = Number(id);
+        const [categoryResult, productsResult] = await Promise.all([
+          supabase.from('category').select('id, name, image').eq('id', categoryId).maybeSingle(),
+          supabase.from('products')
+            .select('id, name, image, category_id, quantity, price')
+            .eq('category_id', categoryId)
+            .order('id'),
+        ]);
 
         if (!active) return;
-        if (error) throw error;
-        const row: CategoryRow | null = data;
-        setDetail({ id, status: 'ready', category: row ? normalizeCategory(row) : null });
+        if (categoryResult.error) throw categoryResult.error;
+        if (productsResult.error) throw productsResult.error;
+        const row: CategoryRow | null = categoryResult.data;
+        const rows: ProductRow[] = productsResult.data;
+        setDetail({
+          id,
+          status: 'ready',
+          category: row ? normalizeCategory(row) : null,
+          products: rows.map(normalizeProduct),
+        });
       } catch {
-        if (active) setDetail({ id, status: 'error', message: 'Could not load this category. Go back and try again.' });
+        if (active) setDetail({ id, status: 'error', message: 'Could not load this catalogue. Check your connection, then reopen the category.' });
       }
     }
 
-    void loadCategory();
+    void loadCatalogue();
     return () => { active = false; };
   }, [id, validId]);
 
@@ -63,7 +72,7 @@ export default function CategoryScreen() {
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
       {validId && (!current || current.status === 'loading') ? (
         <View style={styles.content}>
-          <Text accessibilityLiveRegion="polite" style={styles.copy}>Loading category…</Text>
+          <Text accessibilityLiveRegion="polite" style={styles.copy}>Loading catalogue…</Text>
         </View>
       ) : validId && current?.status === 'error' ? (
         <View style={styles.content}>
@@ -71,9 +80,13 @@ export default function CategoryScreen() {
         </View>
       ) : category ? (
         <FlatList
-          data={categoryProducts}
-          renderItem={({ item }) => <ProductCard product={item} onAdd={handleAdd} />}
-          keyExtractor={(item) => item.id}
+          data={cells}
+          renderItem={({ item }) => item ? (
+            <ProductCard product={item} onAdd={handleAdd} />
+          ) : (
+            <View style={styles.spacer} />
+          )}
+          keyExtractor={(item) => item?.id ?? 'layout-spacer'}
           numColumns={2}
           contentContainerStyle={styles.content}
           columnWrapperStyle={styles.row}
@@ -105,6 +118,7 @@ export default function CategoryScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { width: '100%', maxWidth: 560, alignSelf: 'center', padding: 20, gap: 8 },
+  spacer: { width: '48%' },
   row: { justifyContent: 'space-between', marginBottom: 12 },
   header: { marginBottom: 14, gap: 4 },
   empty: { backgroundColor: '#EDF1E2', borderRadius: 16, padding: 16, gap: 6 },
