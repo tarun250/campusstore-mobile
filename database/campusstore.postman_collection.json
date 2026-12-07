@@ -1,0 +1,228 @@
+{
+  "info": {
+    "name": "CampusStore catalogue — public API checks",
+    "description": "Supply project_url and publishable_key locally. The PATCH sends back the stored price and must be denied.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "project_url",
+      "value": ""
+    },
+    {
+      "key": "publishable_key",
+      "value": ""
+    },
+    {
+      "key": "category_id",
+      "value": ""
+    },
+    {
+      "key": "product_id",
+      "value": ""
+    },
+    {
+      "key": "original_price",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.variables.get('project_url') || !/^sb_publishable_/.test(pm.variables.get('publishable_key') || '')) {",
+          "  throw new Error('Set the project URL and a publishable key in local variables.');",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "GET categories",
+      "request": {
+        "method": "GET",
+        "url": "{{project_url}}/rest/v1/category?select=id,name,image&order=name.asc",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{publishable_key}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns the catalogue and real category ID', () => {",
+              "  pm.response.to.have.status(200);",
+              "  const rows = pm.response.json();",
+              "  pm.expect(rows.length).to.be.at.least(5);",
+              "  const lecture = rows.find(row => row.name === 'Lecture Kit');",
+              "  pm.expect(lecture).to.exist;",
+              "  pm.collectionVariables.set('category_id', lecture.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET products",
+      "request": {
+        "method": "GET",
+        "url": "{{project_url}}/rest/v1/products?select=id,name,category_id,price,quantity,image&order=id.asc",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{publishable_key}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns the seeded products', () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().length).to.be.at.least(15);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET products by category",
+      "request": {
+        "method": "GET",
+        "url": "{{project_url}}/rest/v1/products?select=id,name,category_id,price&category_id=eq.{{category_id}}&order=name.asc",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{publishable_key}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns only Lecture Kit products and records the baseline price', () => {",
+              "  pm.response.to.have.status(200);",
+              "  const rows = pm.response.json();",
+              "  pm.expect(rows.length).to.be.at.least(5);",
+              "  pm.expect(rows.every(row => String(row.category_id) === String(pm.variables.get('category_id')))).to.be.true;",
+              "  const target = rows.find(row => row.name === 'Grid Notebook');",
+              "  pm.expect(target).to.exist;",
+              "  pm.collectionVariables.set('product_id', target.id);",
+              "  pm.collectionVariables.set('original_price', Number(target.price));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET products below ₹100",
+      "request": {
+        "method": "GET",
+        "url": "{{project_url}}/rest/v1/products?select=id,name,price&price=lt.100&order=price.asc",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{publishable_key}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Filters numeric price and sorts ascending', () => {",
+              "  pm.response.to.have.status(200);",
+              "  const rows = pm.response.json();",
+              "  pm.expect(rows.length).to.be.at.least(7);",
+              "  pm.expect(rows.every((row, index) => Number(row.price) < 100 && (index === 0 || Number(rows[index - 1].price) <= Number(row.price)))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PATCH current price as guest",
+      "request": {
+        "method": "PATCH",
+        "url": "{{project_url}}/rest/v1/products?id=eq.{{product_id}}",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{publishable_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"price\":{{original_price}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Rejects a guest price update at the database', () => {",
+              "  pm.expect([401, 403]).to.include(pm.response.code);",
+              "  pm.expect(pm.response.json().code).to.equal('42501');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET price after denied PATCH",
+      "request": {
+        "method": "GET",
+        "url": "{{project_url}}/rest/v1/products?id=eq.{{product_id}}&select=id,price",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{publishable_key}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Confirms the selected product price is unchanged', () => {",
+              "  pm.response.to.have.status(200);",
+              "  const rows = pm.response.json();",
+              "  pm.expect(rows).to.have.lengthOf(1);",
+              "  pm.expect(Number(rows[0].price)).to.equal(Number(pm.variables.get('original_price')));",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

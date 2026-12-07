@@ -85,3 +85,4 @@ docs/assignment-1/ through docs/assignment-5/
 
 - [Assignment 6](docs/assignment-6/README.md) adds the relational catalogue schema and constraint checks. Each product references one category, and a category can contain many products.
 - [Assignment 7](docs/assignment-7/README.md) adds the original catalogue seed, SQL exercises, and expected results.
+- [Assignment 8](docs/assignment-8/README.md) adds the read-only grants, RLS policies and a credential-free Postman collection.

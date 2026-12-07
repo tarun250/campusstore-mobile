@@ -1,0 +1,72 @@
+{
+  "environment": "Hosted CampusStore development project",
+  "requests": [
+    {
+      "request": "GET categories",
+      "status": 200,
+      "rowCount": 5,
+      "assertions": [
+        {
+          "assertion": "Returns the catalogue and real category ID",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "request": "GET products",
+      "status": 200,
+      "rowCount": 16,
+      "assertions": [
+        {
+          "assertion": "Returns the seeded products",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "request": "GET products by category",
+      "status": 200,
+      "rowCount": 5,
+      "assertions": [
+        {
+          "assertion": "Returns only Lecture Kit products and records the baseline price",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "request": "GET products below ₹100",
+      "status": 200,
+      "rowCount": 8,
+      "assertions": [
+        {
+          "assertion": "Filters numeric price and sorts ascending",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "request": "PATCH current price as guest",
+      "status": 401,
+      "databaseCode": "42501",
+      "assertions": [
+        {
+          "assertion": "Rejects a guest price update at the database",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "request": "GET price after denied PATCH",
+      "status": 200,
+      "rowCount": 1,
+      "unchangedPrice": 119,
+      "assertions": [
+        {
+          "assertion": "Confirms the selected product price is unchanged",
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

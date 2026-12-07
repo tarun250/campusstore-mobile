@@ -1,0 +1,20 @@
+   role_name   |   table_name    | can_select | can_insert | can_update | can_delete 
+---------------+-----------------+------------+------------+------------+------------
+ anon          | public.category | t          | f          | f          | f
+ anon          | public.products | t          | f          | f          | f
+ authenticated | public.category | t          | f          | f          | f
+ authenticated | public.products | t          | f          | f          | f
+(4 rows)
+
+ tablename |       policyname       |        roles         |  cmd   | qual 
+-----------+------------------------+----------------------+--------+------
+ category  | Read campus categories | {anon,authenticated} | SELECT | true
+ products  | Read campus products   | {anon,authenticated} | SELECT | true
+(2 rows)
+
+ relname  | relrowsecurity 
+----------+----------------
+ category | t
+ products | t
+(2 rows)
+
