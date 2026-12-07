@@ -84,3 +84,4 @@ docs/assignment-1/ through docs/assignment-5/
 ## Week 3 backend milestones
 
 - [Assignment 6](docs/assignment-6/README.md) adds the relational catalogue schema and constraint checks. Each product references one category, and a category can contain many products.
+- [Assignment 7](docs/assignment-7/README.md) adds the original catalogue seed, SQL exercises, and expected results.

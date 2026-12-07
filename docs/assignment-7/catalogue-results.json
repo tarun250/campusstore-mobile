@@ -1,0 +1,74 @@
+{
+  "environment": "Hosted CampusStore development project",
+  "totals": {
+    "categories": 5,
+    "products": 16
+  },
+  "productsPerCategory": [
+    {
+      "category": "Bottle Bar",
+      "productCount": 3
+    },
+    {
+      "category": "Desk Gear",
+      "productCount": 4
+    },
+    {
+      "category": "Dorm Corner",
+      "productCount": 0
+    },
+    {
+      "category": "Lecture Kit",
+      "productCount": 5
+    },
+    {
+      "category": "Study Breaks",
+      "productCount": 4
+    }
+  ],
+  "below100ByPrice": [
+    {
+      "name": "Jaggery Peanut Bar",
+      "price": 39.0
+    },
+    {
+      "name": "Sesame Rice Crackers",
+      "price": 49.0
+    },
+    {
+      "name": "Desk Cable Ties",
+      "price": 59.0
+    },
+    {
+      "name": "Index Cards",
+      "price": 59.0
+    },
+    {
+      "name": "Cocoa Trail Mix",
+      "price": 69.0
+    },
+    {
+      "name": "Roasted Makhana",
+      "price": 75.0
+    },
+    {
+      "name": "Highlighter Duo",
+      "price": 79.0
+    },
+    {
+      "name": "Gel Pen Set",
+      "price": 89.0
+    }
+  ],
+  "targetImage": {
+    "name": "Grid Notebook",
+    "image": "https://placehold.co/360x208/D4E6AF/173C32/png?text=Grid%20Notebook"
+  },
+  "manualTableEditorRow": {
+    "id": 16,
+    "name": "Desk Cable Ties",
+    "quantity": "Pack of 6",
+    "price": 59.0,
+    "category_id": 3
+  }
+}
