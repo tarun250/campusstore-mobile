@@ -1,15 +1,52 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryCard from '../../components/CategoryCard';
-import { categories } from '../../data/categories';
+import { supabase, supabaseConfigError } from '../../../utils/supabase';
+import { normalizeCategory, type Category, type CategoryRow } from '../../types/category';
+
+type CategoryState =
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'ready'; items: Category[] };
 
 export default function HomeScreen() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const trimmedQuery = searchQuery.trim();
+  const [catalogue, setCatalogue] = useState<CategoryState>({ status: 'loading' });
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadCategories() {
+      if (!supabase) {
+        setCatalogue({ status: 'error', message: supabaseConfigError });
+        return;
+      }
+
+      try {
+        const { data, error } = await supabase
+          .from('category')
+          .select('id, name, image')
+          .order('id');
+
+        if (!active) return;
+        if (error) throw error;
+        const rows: CategoryRow[] = data;
+        setCatalogue({ status: 'ready', items: rows.map(normalizeCategory) });
+      } catch {
+        if (active) {
+          setCatalogue({ status: 'error', message: 'Could not load categories. Check your connection and reopen Home.' });
+        }
+      }
+    }
+
+    void loadCategories();
+    return () => { active = false; };
+  }, []);
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
@@ -50,15 +87,27 @@ export default function HomeScreen() {
 
         <Text style={styles.sectionTitle}>Shop by Category</Text>
         <Text style={styles.intro}>Find supplies for the lecture hall, the library, and the dorm.</Text>
-        <View style={styles.grid}>
-          {categories.map((category) => (
-            <CategoryCard
-              key={category.id}
-              category={category}
-              onPress={() => router.push({ pathname: '/category/[id]', params: { id: category.id } })}
-            />
-          ))}
-        </View>
+        {catalogue.status === 'loading' && (
+          <Text accessibilityLiveRegion="polite" style={styles.status}>Loading categories…</Text>
+        )}
+        {catalogue.status === 'error' && (
+          <Text accessibilityRole="alert" style={styles.error}>{catalogue.message}</Text>
+        )}
+        {catalogue.status === 'ready' && (
+          catalogue.items.length === 0 ? (
+            <Text style={styles.status}>No categories yet. Check back soon.</Text>
+          ) : (
+            <View style={styles.grid}>
+              {catalogue.items.map((category) => (
+                <CategoryCard
+                  key={category.id}
+                  category={category}
+                  onPress={() => router.push({ pathname: '/category/[id]', params: { id: category.id } })}
+                />
+              ))}
+            </View>
+          )
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -79,6 +128,8 @@ const styles = StyleSheet.create({
   clear: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
   clearLabel: { color: '#244D3C', fontWeight: '800' },
   preview: { marginTop: 8, color: '#4F6258' },
+  status: { marginTop: 14, color: '#4F6258', lineHeight: 22 },
+  error: { marginTop: 14, color: '#8F362B', lineHeight: 22 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12, marginTop: 14 },
   sectionTitle: { color: '#19382D', fontSize: 25, fontWeight: '800', marginTop: 22 },
   intro: { color: '#4F6258', fontSize: 14, lineHeight: 20, marginTop: 5 },

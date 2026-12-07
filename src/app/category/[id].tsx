@@ -1,14 +1,58 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ProductCard from '../../components/ProductCard';
-import { categories } from '../../data/categories';
+import { supabase, supabaseConfigError } from '../../../utils/supabase';
+import { categories as legacyCategories } from '../../data/categories';
+import { normalizeCategory, type Category, type CategoryRow } from '../../types/category';
 import { products, type Product } from '../../data/products';
 
+type DetailState =
+  | { id: string; status: 'loading' }
+  | { id: string; status: 'error'; message: string }
+  | { id: string; status: 'ready'; category: Category | null };
+
 export default function CategoryScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const category = categories.find((item) => item.id === id);
-  const categoryProducts = products.filter((product) => product.categoryId === id);
+  const { id: routeId } = useLocalSearchParams<{ id: string }>();
+  const id = routeId ?? '';
+  const validId = /^[1-9]\d*$/.test(id) && Number(id) <= 2147483647;
+  const [detail, setDetail] = useState<DetailState>({ id, status: 'loading' });
+  const current = detail.id === id ? detail : undefined;
+  const category = current?.status === 'ready' ? current.category : null;
+  const legacy = legacyCategories.find((item) => item.name === category?.name);
+  const categoryProducts = products.filter((product) => product.categoryId === legacy?.id);
+
+  useEffect(() => {
+    if (!validId) return;
+    let active = true;
+    setDetail({ id, status: 'loading' });
+
+    async function loadCategory() {
+      if (!supabase) {
+        setDetail({ id, status: 'error', message: supabaseConfigError });
+        return;
+      }
+
+      try {
+        const { data, error } = await supabase
+          .from('category')
+          .select('id, name, image')
+          .eq('id', Number(id))
+          .maybeSingle();
+
+        if (!active) return;
+        if (error) throw error;
+        const row: CategoryRow | null = data;
+        setDetail({ id, status: 'ready', category: row ? normalizeCategory(row) : null });
+      } catch {
+        if (active) setDetail({ id, status: 'error', message: 'Could not load this category. Go back and try again.' });
+      }
+    }
+
+    void loadCategory();
+    return () => { active = false; };
+  }, [id, validId]);
 
   function handleAdd(product: Product) {
     Alert.alert(product.name, 'Cart is coming soon.');
@@ -17,7 +61,15 @@ export default function CategoryScreen() {
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.screen}>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
-      {category ? (
+      {validId && (!current || current.status === 'loading') ? (
+        <View style={styles.content}>
+          <Text accessibilityLiveRegion="polite" style={styles.copy}>Loading category…</Text>
+        </View>
+      ) : validId && current?.status === 'error' ? (
+        <View style={styles.content}>
+          <Text accessibilityRole="alert" style={styles.copy}>{current.message}</Text>
+        </View>
+      ) : category ? (
         <FlatList
           data={categoryProducts}
           renderItem={({ item }) => <ProductCard product={item} onAdd={handleAdd} />}
