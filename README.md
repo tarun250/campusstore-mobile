@@ -80,3 +80,7 @@ docs/assignment-1/ through docs/assignment-5/
 - On Android or iOS, tap **ADD** on Grid Notebook and then Gel Pen Set. Each alert should name the selected item and say that the cart is coming soon.
 - Open Dorm Corner and confirm that **No products yet** appears with a zero count. Open `campusstore://category/999` in a build registered for that scheme, or `/category/999` in the browser preview, to see **Category not found**.
 - Use Back from a category opened on Home. Switch to Explore, then back to Home.
+
+## Week 3 backend milestones
+
+- [Assignment 6](docs/assignment-6/README.md) adds the relational catalogue schema and constraint checks. Each product references one category, and a category can contain many products.

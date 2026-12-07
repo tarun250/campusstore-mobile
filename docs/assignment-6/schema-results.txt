@@ -1,0 +1,8 @@
+BEGIN
+DO
+                              result                               
+-------------------------------------------------------------------
+ Schema checks passed: identity, constraints, relationship and RLS
+(1 row)
+
+ROLLBACK
